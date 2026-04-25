@@ -1,0 +1,157 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  background: #f7f5f2;
+  color: #111;
+  line-height: 1.5;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 36px;
+  border-bottom: 1px solid #ddd6ce;
+  position: sticky;
+  top: 0;
+  background: rgba(247, 245, 242, 0.95);
+  backdrop-filter: blur(4px);
+}
+
+.brand {
+  font-size: 1.7rem;
+  font-weight: bold;
+}
+
+.site-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: #111;
+  font-size: 1rem;
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+}
+
+main {
+  padding: 32px 36px 60px;
+}
+
+.hero {
+  max-width: 700px;
+  margin: 20px 0 50px;
+}
+
+.hero h1 {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+  font-weight: normal;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  color: #444;
+}
+
+.gallery-section {
+  margin-bottom: 60px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.card {
+  margin: 0;
+}
+
+.card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: #e9e3db;
+}
+
+.card figcaption {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: #444;
+}
+
+.about,
+.contact,
+.note-box {
+  max-width: 700px;
+  margin-bottom: 50px;
+}
+
+.about h2,
+.contact h2,
+.note-box h2 {
+  font-size: 1.4rem;
+  font-weight: normal;
+  margin-bottom: 10px;
+}
+
+.note-box button {
+  padding: 10px 14px;
+  border: 1px solid #111;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.note-box button:hover {
+  background: #111;
+  color: white;
+}
+
+#noteOutput {
+  margin-top: 14px;
+  color: #444;
+}
+
+.site-footer {
+  padding: 24px 36px;
+  border-top: 1px solid #ddd6ce;
+  color: #555;
+}
+
+@media (max-width: 700px) {
+  .site-header {
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 1.8rem;
+  }
+
+  main,
+  .site-header,
+  .site-footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

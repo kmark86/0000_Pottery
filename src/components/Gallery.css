@@ -1,0 +1,22 @@
+.workspace {
+  position: relative;
+  min-height: calc(100vh - 72px);
+  overflow: hidden;
+  background: white;
+
+}
+
+.gallery {
+  position: relative;
+  min-height: calc(100vh - 72px);
+  padding: 32px;
+  background: rgb(107, 94, 125);
+  overflow: scroll;
+}
+
+@media (max-width: 900px) {
+  .gallery {
+    padding: 24px;
+
+  }
+}

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Pottery</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: white;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      padding: 20px;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: black;
+    }
+
+    .workspace {
+      position: relative;
+      min-height: calc(100vh - 72px);
+      overflow: hidden;
+      background: white;
+    }
+
+    .gallery {
+      position: relative;
+      min-height: calc(100vh - 72px);
+      padding: 32px;
+    }
+
+    .piece-shell {
+      position: absolute;
+      width: 260px;
+      cursor: grab;
+      overflow: visible;
+      z-index: 1;
+      transform-origin: top left;
+    }
+
+    .piece {
+      position: relative;
+      width: 260px;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: transparent;
+      transition: opacity 180ms ease;
+    }
+
+    .piece img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      transition: filter 180ms ease, opacity 180ms ease;
+    }
+
+    .piece-shell.is-claimed .piece img,
+    .piece-shell.is-claimed .popup-image-frame img {
+      filter: grayscale(1);
+      opacity: 0.45;
+    }
+
+    .claim-button {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 3;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      background: #ffffff;
+      color: #111;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        opacity 180ms ease;
+    }
+
+    .claim-button.is-claimed {
+      background: #d9d9d9;
+      color: #6b6b6b;
+      border-color: #b7b7b7;
+      opacity: 0.9;
+    }
+
+    .piece-popup {
+      width: 320px;
+      display: none;
+      border: 2px solid #7d6b72;
+      background: #f7e8db;
+      box-shadow: 8px 8px 0 #d0c1d9;
+      z-index: 20;
+    }
+
+    .piece-shell.popup-open .piece {
+      display: none;
+    }
+
+    .piece-shell.popup-open .piece-popup {
+      display: block;
+    }
+
+    .popup-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #77ddd7;
+      border-bottom: 2px solid #7d6b72;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .popup-close {
+      border: 2px solid #7d6b72;
+      background: #f7e8db;
+      color: black;
+      font: inherit;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .popup-content {
+      padding: 18px;
+    }
+
+    .popup-image-frame {
+      border: 2px solid #d2b9a7;
+      background:
+        linear-gradient(45deg, #efe4d8 25%, transparent 25%),
+        linear-gradient(-45deg, #efe4d8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #efe4d8 75%),
+        linear-gradient(-45deg, transparent 75%, #efe4d8 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .popup-image-frame img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: contain;
+      display: block;
+      border: 2px solid #7d6b72;
+      background: transparent;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .popup-meta {
+      display: grid;
+      gap: 10px;
+      color: #4e4347;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .popup-meta h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: normal;
+    }
+
+    .popup-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #8a7279;
+    }
+
+    @media (max-width: 900px) {
+      .gallery {
+        padding: 24px;
+      }
+
+      .piece-shell {
+        width: 220px;
+      }
+
+      .piece {
+        width: 220px;
+      }
+
+      .piece-popup {
+        width: 280px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <a href="#">SHOP</a>
+    <a href="#">CONTACT</a>
+    <a href="#">CART</a>
+  </nav>
+
+  <main class="workspace" id="workspace">
+    <div class="gallery" id="gallery">
+      <div
+        class="piece-shell"
+        can-move
+        id="pot1"
+        data-piece-id="pot1"
+        style="left: 17%; top: 48px;"
+      >
+        <div class="piece">
+          <img src="images/piece1.png" alt="Pottery piece 1">
+          <button class="claim-button" can-toggle id="claim-pot1" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece1.png" alt="Pottery piece 1">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>Series A: Sketch #1</h2>
+              <p>The sunlight has changed from winter to spring.<br>I welcome the vividness of colors and sounds emerging from their dormancy.<br>But at times when they are too dazzling, <br>I must retreat towards the shade where colors are more muted,<br> to catch my breath.<br> 1.5 x 1.5 x 3</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot2"
+        data-piece-id="pot2"
+        style="left: 41%; top: 182px;"
+      >
+        <div class="piece">
+          <img src="images/piece2.png" alt="Pottery piece 2">
+          <button class="claim-button" can-toggle id="claim-pot2" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece2.png" alt="Pottery piece 2">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>Series A: Sketch #2</h2>
+              <p>A playful exercise in creating and arranging muted colors. As if to be installed on walls for viewing.<br> 1.5 x 1.5 x 3</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot3"
+        data-piece-id="pot3"
+        style="left: 66%; top: 96px;"
+      >
+        <div class="piece">
+          <img src="images/piece3.png" alt="Pottery piece 3">
+          <button class="claim-button" can-toggle id="claim-pot3" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece3.png" alt="Pottery piece 3">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>Series A: Sketch #3</h2>
+              <p>Beginings of a new series of ideas:Sketches <br>1.5 x 1.5 x 3</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot4"
+        data-piece-id="pot4"
+        style="left: 10%; top: 420px;"
+      >
+        <div class="piece">
+          <img src="images/piece4.png" alt="Pottery piece 4">
+          <button class="claim-button" can-toggle id="claim-pot4" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece4.png" alt="Pottery piece 4">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 4</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot5"
+        data-piece-id="pot5"
+        style="left: 34%; top: 470px;"
+      >
+        <div class="piece">
+          <img src="images/piece5.png" alt="Pottery piece 5">
+          <button class="claim-button" can-toggle id="claim-pot5" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece5.png" alt="Pottery piece 5">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 5</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot6"
+        data-piece-id="pot6"
+        style="left: 58%; top: 410px;"
+      >
+        <div class="piece">
+          <img src="images/piece6.png" alt="Pottery piece 6">
+          <button class="claim-button" can-toggle id="claim-pot6" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece6.png" alt="Pottery piece 6">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 6</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot7"
+        data-piece-id="pot7"
+        style="left: 16%; top: 780px;"
+      >
+        <div class="piece">
+          <img src="images/piece7.png" alt="Pottery piece 7">
+          <button class="claim-button" can-toggle id="claim-pot7" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece7.png" alt="Pottery piece 7">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 7</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot8"
+        data-piece-id="pot8"
+        style="left: 41%; top: 840px;"
+      >
+        <div class="piece">
+          <img src="images/piece8.png" alt="Pottery piece 8">
+          <button class="claim-button" can-toggle id="claim-pot8" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece8.png" alt="Pottery piece 8">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 8</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot9"
+        data-piece-id="pot9"
+        style="left: 68%; top: 760px;"
+      >
+        <div class="piece">
+          <img src="images/piece9.png" alt="Pottery piece 9">
+          <button class="claim-button" can-toggle id="claim-pot9" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece9.png" alt="Pottery piece 9">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 9</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot10"
+        data-piece-id="pot10"
+        style="left: 27%; top: 1140px;"
+      >
+        <div class="piece">
+          <img src="images/piece10.png" alt="Pottery piece 10">
+          <button class="claim-button" can-toggle id="claim-pot10" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece10.png" alt="Pottery piece 10">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 10</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot11"
+        data-piece-id="pot11"
+        style="left: 56%; top: 1100px;"
+      >
+        <div class="piece">
+          <img src="images/piece11.png" alt="Pottery piece 11">
+          <button class="claim-button" can-toggle id="claim-pot11" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece11.png" alt="Pottery piece 11">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 11</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="piece-shell"
+        can-move
+        id="pot12"
+        data-piece-id="pot12"
+        style="left: 12%; top: 1460px;"
+      >
+        <div class="piece">
+          <img src="images/piece12.png" alt="Pottery piece 12">
+          <button class="claim-button" can-toggle id="claim-pot12" type="button" aria-pressed="false">Unclaimed</button>
+        </div>
+        <div class="piece-popup" aria-hidden="true">
+          <div class="popup-bar">
+            <span>piece details</span>
+            <button class="popup-close" aria-label="Close popup">x</button>
+          </div>
+          <div class="popup-content">
+            <div class="popup-image-frame">
+              <img src="images/piece12.png" alt="Pottery piece 12">
+            </div>
+            <div class="popup-meta">
+              <div class="popup-label">Archive note</div>
+              <h2>New Piece 12</h2>
+              <p>Add your description for this piece here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const publicPieces = Array.from(document.querySelectorAll(".gallery .piece-shell"));
+    let topLayer = 20;
+
+    function bringToFront(shell) {
+      topLayer += 1;
+      shell.style.zIndex = topLayer;
+    }
+
+    function bindPopupBehavior(shell) {
+      const popup = shell.querySelector(".piece-popup");
+      const closeButton = shell.querySelector(".popup-close");
+
+      shell.addEventListener("pointerdown", () => {
+        bringToFront(shell);
+      });
+
+      shell.addEventListener("dblclick", (event) => {
+        if (event.target.closest(".popup-close") || event.target.closest(".claim-button")) {
+          return;
+        }
+        event.stopPropagation();
+        const isOpen = shell.classList.contains("popup-open");
+        bringToFront(shell);
+        shell.classList.toggle("popup-open", !isOpen);
+        popup.setAttribute("aria-hidden", isOpen ? "true" : "false");
+      });
+
+      closeButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        bringToFront(shell);
+        shell.classList.remove("popup-open");
+        popup.setAttribute("aria-hidden", "true");
+      });
+    }
+
+    publicPieces.forEach((shell) => {
+      bindPopupBehavior(shell);
+
+      const claimButton = shell.querySelector(".claim-button");
+      if (!claimButton) {
+        return;
+      }
+
+      const syncClaimState = () => {
+        const claimed = claimButton.classList.contains("clicked");
+        claimButton.textContent = claimed ? "Claimed" : "Unclaimed";
+        claimButton.classList.toggle("is-claimed", claimed);
+        claimButton.setAttribute("aria-pressed", claimed ? "true" : "false");
+        shell.classList.toggle("is-claimed", claimed);
+      };
+
+      claimButton.addEventListener("pointerdown", (event) => {
+        event.stopPropagation();
+      });
+      claimButton.addEventListener("pointerup", (event) => {
+        event.stopPropagation();
+      });
+      claimButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        window.requestAnimationFrame(syncClaimState);
+      });
+      claimButton.addEventListener("dblclick", (event) => {
+        event.stopPropagation();
+      });
+
+      new MutationObserver(syncClaimState).observe(claimButton, {
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+
+      syncClaimState();
+    });
+  </script>
+
+  <script
+    type="module"
+    src="https://unpkg.com/playhtml@latest/dist/init.es.js"
+  ></script>
+</body>
+</html>

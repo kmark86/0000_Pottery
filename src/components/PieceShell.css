@@ -1,0 +1,82 @@
+.piece-shell {
+  position: absolute;
+  width: 260px;
+  cursor: grab;
+  overflow: visible;
+  z-index: 1;
+  transform-origin: top left;
+}
+
+.piece {
+  position: relative;
+  width: 260px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: transparent;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.piece img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  transition: filter 180ms ease, opacity 180ms ease;
+  touch-action: none;
+}
+
+.piece-shell.is-claimed .piece img,
+.piece-shell.is-claimed .popup-image-frame img {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.claim-button {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 3;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  background: #ffffff;
+  color: #111;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.claim-button.is-claimed {
+  background: #d9d9d9;
+  color: #6b6b6b;
+  border-color: #b7b7b7;
+  opacity: 0.9;
+}
+
+.piece-shell.popup-open .piece {
+  display: none;
+}
+
+.piece-shell.popup-open .piece-popup {
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .piece-shell {
+    width: 220px;
+  }
+
+  .piece {
+    width: 220px;
+  }
+}
